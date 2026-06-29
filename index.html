@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>台灣 6 碼郵遞區號查詢</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',sans-serif;background:#f5f5f4;color:#1a1a18;min-height:100vh}
+.wrap{max-width:660px;margin:0 auto;padding:2.5rem 1.25rem}
+h1{font-size:22px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+h1 svg{width:24px;height:24px;color:#2563eb;flex-shrink:0}
+.sub{font-size:13px;color:#999;margin-bottom:1.75rem}
+.row{display:flex;gap:8px;margin-bottom:8px}
+.row input{flex:1;height:44px;border:1px solid #d4d4d0;border-radius:8px;padding:0 16px;font-size:15px;background:#fff;color:#1a1a18;outline:none;transition:border-color .15s}
+.row input:focus{border-color:#2563eb;box-shadow:0 0 0 3px #dbeafe}
+.row button{height:44px;padding:0 20px;border:1px solid #d4d4d0;border-radius:8px;background:#fff;color:#1a1a18;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:background .12s}
+.row button:hover{background:#f0f0ee}
+.row button:active{transform:scale(0.97)}
+.hint{font-size:12px;color:#aaa;margin-bottom:1rem}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.5rem}
+.examples span{font-size:12px;color:#aaa;align-self:center;margin-right:2px}
+.ex-btn{padding:5px 12px;border:1px solid #e0e0dc;border-radius:6px;font-size:12px;color:#666;background:#fff;cursor:pointer;transition:border-color .12s,color .12s}
+.ex-btn:hover{border-color:#93c5fd;color:#2563eb}
+.loading{display:none;align-items:center;gap:10px;padding:0.75rem 0;font-size:14px;color:#888}
+.loading.visible{display:flex}
+.spin{width:18px;height:18px;border:2px solid #e0e0dc;border-top-color:#2563eb;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.result-box{display:none;border-radius:12px;padding:1.5rem 1.75rem;margin-bottom:1.25rem}
+.result-box.visible{display:block}
+.result-box.success{background:#eff6ff;border:1.5px solid #93c5fd}
+.result-box.error{background:#fef2f2;border:1.5px solid #fca5a5}
+.zip6{font-size:46px;font-weight:700;letter-spacing:3px;font-variant-numeric:tabular-nums;color:#2563eb}
+.zip6 .sep{color:#93c5fd;font-weight:300}
+.addr-result{font-size:14px;color:#555;margin-top:6px;line-height:1.6}
+.error-title{font-size:16px;font-weight:500;color:#dc2626}
+.error-body{font-size:13px;color:#ef4444;margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.copy-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border:1px solid #bfdbfe;border-radius:8px;font-size:13px;background:#fff;color:#1d4ed8;cursor:pointer;transition:background .12s}
+.copy-btn:hover{background:#dbeafe}
+.copy-btn:active{transform:scale(0.97)}
+.copied-msg{font-size:12px;color:#16a34a;opacity:0;transition:opacity .3s}
+.note{font-size:11px;color:#bbb;margin-top:1.25rem;line-height:1.7;padding-top:0.9rem;border-top:1px solid #e5e5e2}
+.note a{color:#2563eb;text-decoration:none}
+@media(max-width:500px){.zip6{font-size:34px}.row{flex-direction:column}.row button{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/>
+    </svg>
+    台灣 6 碼郵遞區號查詢
+  </h1>
+  <p class="sub">新制 3+3 碼 · 輸入完整地址以查詢精確郵遞區號</p>
+
+  <div class="row">
+    <input type="text" id="adrs" placeholder="例：臺北市大安區信義路四段1號" autocomplete="off">
+    <button onclick="queryZip()">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:17px;height:17px"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 15.803 7.5 7.5 0 0015.803 15.803z"/></svg>
+      查詢
+    </button>
+  </div>
+
+  <p class="hint">縣市 ＋ 鄉鎮市區 ＋ 路街名 ＋ 門牌號，資料愈完整結果愈準確</p>
+
+  <div class="examples">
+    <span>範例：</span>
+    <button class="ex-btn" onclick="fill('臺北市大安區忠孝東路四段1號')">大安區忠孝東路四段1號</button>
+    <button class="ex-btn" onclick="fill('高雄市三民區九如一路1號')">高雄三民區九如一路1號</button>
+    <button class="ex-btn" onclick="fill('臺中市西屯區臺灣大道三段1號')">臺中西屯區臺灣大道三段1號</button>
+    <button class="ex-btn" onclick="fill('新北市板橋區中山路一段1號')">板橋中山路一段1號</button>
+    <button class="ex-btn" onclick="fill('臺南市中西區中正路1號')">臺南中西區中正路1號</button>
+  </div>
+
+  <div class="loading" id="loading">
+    <div class="spin"></div>
+    <span>查詢中，請稍候…</span>
+  </div>
+
+  <div class="result-box" id="result-box">
+    <div id="result-main"></div>
+    <div class="btns" id="copy-btns"></div>
+  </div>
+
+  <div class="note">
+    資料來源：中華郵政（透過 <a href="https://zip5.5432.tw" target="_blank">zip5.5432.tw</a> API）。
+    後 3 碼為「投遞區段碼」，依路段與門牌號不同而異，需輸入完整地址方可取得正確 6 碼。
+    若查詢結果與實際不符，請以<a href="https://www.post.gov.tw" target="_blank">中華郵政官網</a>資料為準。
+  </div>
+</div>
+
+<script>
+function fill(addr){
+  document.getElementById('adrs').value = addr;
+  queryZip();
+}
+
+async function queryZip(){
+  const adrs = document.getElementById('adrs').value.trim();
+  if(!adrs) { document.getElementById('adrs').focus(); return; }
+
+  const box = document.getElementById('result-box');
+  const loading = document.getElementById('loading');
+
+  box.className = 'result-box';
+  loading.className = 'loading visible';
+
+  try {
+    const url = 'https://zip5.5432.tw/zip5json.py?adrs=' + encodeURIComponent(adrs);
+    const res = await fetch(url);
+    const data = await res.json();
+    loading.className = 'loading';
+
+    const zip6 = (data.zipcode6 || '').trim();
+    const zip3 = (data.zipcode || '').trim();
+    const addrOut = (data.new_adrs6 || data.new_adrs || '').replace(zip6,'').replace(zip3,'').trim();
+
+    if(zip6 && zip6.length >= 3 && zip6 !== adrs.substring(0,6)){
+      showSuccess(zip6, addrOut || adrs);
+    } else if(zip3 && zip3.length === 3){
+      showSuccess(zip3 + '???', addrOut || adrs, true);
+    } else {
+      showError('查無結果', '請確認地址格式是否正確（縣市 ＋ 鄉鎮市區 ＋ 路名 ＋ 門牌號），或前往中華郵政官網查詢。');
+    }
+  } catch(e) {
+    loading.className = 'loading';
+    showError('查詢失敗', '無法連線到查詢服務，請確認網路連線後重試。');
+  }
+}
+
+function formatZip(zip){
+  if(zip.length === 6) return zip.substring(0,3) + '<span class="sep">-</span>' + zip.substring(3);
+  return zip;
+}
+
+function showSuccess(zip, addr, partial){
+  const box = document.getElementById('result-box');
+  const main = document.getElementById('result-main');
+  const cb = document.getElementById('copy-btns');
+
+  box.className = 'result-box visible success';
+  main.innerHTML = '<div class="zip6">' + formatZip(zip) + '</div>' +
+    '<div class="addr-result">' + (partial ? '（僅查到前 3 碼，請補齊路名與門牌號）' : addr) + '</div>';
+
+  if(!partial){
+    cb.innerHTML = `
+      <button class="copy-btn" onclick="copyTxt('${zip}')">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+        複製郵遞區號
+      </button>
+      <button class="copy-btn" onclick="copyTxt('${zip} ${addr}')">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width:15px;height:15px"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+        複製含區號地址
+      </button>
+      <span class="copied-msg" id="copied-msg">✓ 已複製</span>`;
+  } else { cb.innerHTML = ''; }
+}
+
+function showError(title, body){
+  const box = document.getElementById('result-box');
+  const main = document.getElementById('result-main');
+  const cb = document.getElementById('copy-btns');
+  box.className = 'result-box visible error';
+  main.innerHTML = '<div class="error-title">' + title + '</div><div class="error-body">' + body + '</div>';
+  cb.innerHTML = '';
+}
+
+function copyTxt(t){
+  navigator.clipboard.writeText(t).then(()=>{
+    const el = document.getElementById('copied-msg');
+    if(!el) return;
+    el.style.opacity = '1';
+    setTimeout(()=>el.style.opacity='0', 1500);
+  });
+}
+
+document.getElementById('adrs').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') queryZip();
+});
+</script>
+</body>
+</html>
